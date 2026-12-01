@@ -1,13 +1,29 @@
+export type QueuePriority = "low" | "normal" | "high";
+
 export interface PullRequest {
   id: number;
   title: string;
   checksPassed: boolean;
   labels: string[];
   draft?: boolean;
+  priority?: QueuePriority;
 }
+
+const PRIORITY_RANK: Record<QueuePriority, number> = {
+  high: 0,
+  normal: 1,
+  low: 2,
+};
 
 export function isPrEligible(pr: PullRequest, requiredLabel = "ready"): boolean {
   return !pr.draft && pr.checksPassed && pr.labels.includes(requiredLabel);
+}
+
+export function sortQueueByPriority(prs: readonly PullRequest[]): PullRequest[] {
+  return [...prs].sort((a, b) => {
+    const rankDiff = PRIORITY_RANK[a.priority ?? "normal"] - PRIORITY_RANK[b.priority ?? "normal"];
+    return rankDiff !== 0 ? rankDiff : a.id - b.id;
+  });
 }
 
 export function computeBatches<T>(items: readonly T[], batchSize: number): T[][] {
