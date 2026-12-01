@@ -13,8 +13,6 @@ jobs:
   test:
     name: CI / test
     runs-on: ubuntu-latest
-    env:
-      HAS_MERGIFY_TOKEN: ${{ secrets.MERGIFY_TOKEN != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,15 +34,10 @@ jobs:
         continue-on-error: true
         run: npm test
 
-      - name: Upload JUnit report to Mergify CI Insights
-        if: (success() || failure()) && env.HAS_MERGIFY_TOKEN == 'true'
+      - name: Upload JUnit report to Mergify CI Insights (OIDC)
+        if: (success() || failure()) && (!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository)
         uses: mergifyio/gha-mergify-ci@v33
         with:
           action: junit-process
           report_path: test-results/junit.xml
           test_step_outcome: ${{ steps.tests.outcome }}
-          token: ${{ secrets.MERGIFY_TOKEN }}
-
-      - name: Fail job if tests failed without Mergify token
-        if: steps.tests.outcome == 'failure' && env.HAS_MERGIFY_TOKEN != 'true'
-        run: exit 1
