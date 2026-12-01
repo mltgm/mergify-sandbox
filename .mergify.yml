@@ -1,0 +1,27 @@
+queue_rules:
+  - name: default
+    batch_size: 2
+    autoqueue: true
+    max_checks_retries: 2
+    queue_conditions:
+      - check-success=CI / test
+      - label=ready
+    merge_conditions:
+      - check-success=CI / test
+
+pull_request_rules:
+  - name: Automatic merge queue when ready and CI passes
+    conditions:
+      - -draft
+      - check-success=CI / test
+      - label=ready
+    actions:
+      queue:
+        name: default
+
+  - name: Warn on merge conflicts
+    conditions:
+      - conflict
+    actions:
+      comment:
+        message: "⚠️ Conflit de merge détecté sur cette PR — un rebase sur `main` est nécessaire."

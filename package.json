@@ -1,0 +1,17 @@
+{
+  "name": "mergify-sandbox",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimal TypeScript + Vitest sandbox to test Mergify Merge Queue, Stacked PRs and CI Insights (flaky test detection).",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:stable": "SKIP_FLAKY=1 vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  }
+}
