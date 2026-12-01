@@ -13,6 +13,8 @@ jobs:
   test:
     name: CI / test
     runs-on: ubuntu-latest
+    env:
+      HAS_MERGIFY_TOKEN: ${{ secrets.MERGIFY_TOKEN != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,7 +37,7 @@ jobs:
         run: npm test
 
       - name: Upload JUnit report to Mergify CI Insights
-        if: (success() || failure()) && secrets.MERGIFY_TOKEN != ''
+        if: (success() || failure()) && env.HAS_MERGIFY_TOKEN == 'true'
         uses: mergifyio/gha-mergify-ci@v33
         with:
           action: junit-process
@@ -44,5 +46,5 @@ jobs:
           token: ${{ secrets.MERGIFY_TOKEN }}
 
       - name: Fail job if tests failed without Mergify token
-        if: steps.tests.outcome == 'failure' && secrets.MERGIFY_TOKEN == ''
+        if: steps.tests.outcome == 'failure' && env.HAS_MERGIFY_TOKEN != 'true'
         run: exit 1
