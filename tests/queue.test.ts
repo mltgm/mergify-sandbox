@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildPrioritizedBatches,
   computeBatches,
   isPrEligible,
   sortQueueByPriority,
@@ -39,5 +40,16 @@ describe("merge queue helpers (stable)", () => {
       { id: 9, title: "earlier high", checksPassed: true, labels: ["ready"], priority: "high" },
     ];
     expect(sortQueueByPriority(prs).map((pr) => pr.id)).toEqual([9, 12, 11, 10]);
+  });
+
+  it("filters eligible PRs, orders by priority, and creates merge queue batches", () => {
+    const prs: PullRequest[] = [
+      { id: 1, title: "draft", checksPassed: true, labels: ["ready"], draft: true, priority: "high" },
+      { id: 2, title: "low", checksPassed: true, labels: ["ready"], priority: "low" },
+      { id: 3, title: "high", checksPassed: true, labels: ["ready"], priority: "high" },
+      { id: 4, title: "normal", checksPassed: true, labels: ["ready"] },
+    ];
+    const batches = buildPrioritizedBatches(prs, 2);
+    expect(batches.map((b) => b.map((pr) => pr.id))).toEqual([[3, 4], [2]]);
   });
 });

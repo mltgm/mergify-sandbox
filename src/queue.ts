@@ -36,3 +36,13 @@ export function computeBatches<T>(items: readonly T[], batchSize: number): T[][]
   }
   return batches;
 }
+
+export function buildPrioritizedBatches(
+  prs: readonly PullRequest[],
+  batchSize: number,
+  requiredLabel = "ready",
+): PullRequest[][] {
+  const eligible = prs.filter((pr) => isPrEligible(pr, requiredLabel));
+  const sorted = sortQueueByPriority(eligible);
+  return computeBatches(sorted, batchSize);
+}
