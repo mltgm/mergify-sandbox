@@ -29,15 +29,5 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Run Vitest suite (JUnit XML)
-        id: tests
-        continue-on-error: true
+      - name: Run Tests
         run: npm test
-
-      - name: Upload JUnit report to Mergify CI Insights (OIDC)
-        if: (success() || failure()) && (!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: mergifyio/gha-mergify-ci@v33
-        with:
-          action: junit-process
-          report_path: test-results/junit.xml
-          test_step_outcome: ${{ steps.tests.outcome }}

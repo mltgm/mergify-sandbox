@@ -10,6 +10,7 @@
     "test:stable": "SKIP_FLAKY=1 vitest run"
   },
   "devDependencies": {
+    "@mergifyio/vitest": "^2026.12.2",
     "@types/node": "^26.6.11",
     "typescript": "^5.7.2",
     "vitest": "^3.0.5"

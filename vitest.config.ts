@@ -2,9 +2,10 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    reporters: ["default", "junit"],
-    outputFile: {
-      junit: "test-results/junit.xml",
-    },
+    reporters: [
+      "default",
+      ...(process.env.GITHUB_ACTIONS === "true" ? ["github-actions"] : []),
+      "@mergifyio/vitest",
+    ],
   },
 });
