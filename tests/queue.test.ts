@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { computeBatches, isPrEligible, type PullRequest } from "../src/queue.js";
+import {
+  computeBatches,
+  isPrEligible,
+  sortQueueByPriority,
+  type PullRequest,
+} from "../src/queue.js";
 
 describe("merge queue helpers (stable)", () => {
   it("accepts a non-draft PR with passing checks and ready label", () => {
@@ -24,5 +29,15 @@ describe("merge queue helpers (stable)", () => {
   it("splits queued PRs into deterministic batches", () => {
     expect(computeBatches([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
     expect(() => computeBatches([1], 0)).toThrow("batchSize must be strictly positive");
+  });
+
+  it("orders queued PRs by priority then by PR id", () => {
+    const prs: PullRequest[] = [
+      { id: 10, title: "low fix", checksPassed: true, labels: ["ready"], priority: "low" },
+      { id: 11, title: "default feat", checksPassed: true, labels: ["ready"] },
+      { id: 12, title: "urgent hotfix", checksPassed: true, labels: ["ready"], priority: "high" },
+      { id: 9, title: "earlier high", checksPassed: true, labels: ["ready"], priority: "high" },
+    ];
+    expect(sortQueueByPriority(prs).map((pr) => pr.id)).toEqual([9, 12, 11, 10]);
   });
 });
